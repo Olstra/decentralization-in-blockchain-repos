@@ -1,0 +1,58 @@
+query($owner: String!, $name: String!, $after: String) {
+    repository(owner: $owner, name: $name) {
+        issues(
+            first: 50
+            after: $after
+            orderBy: { field: CREATED_AT, direction: ASC }
+        ) {
+            nodes {
+                id
+                number
+                title
+                state
+                createdAt
+                closedAt
+
+                comments(first: 100) {
+                    totalCount
+                    nodes {
+                        createdAt
+                    }
+                }
+
+                timelineItems(
+                    last: 100
+                    itemTypes: [
+                        ASSIGNED_EVENT
+                        REFERENCED_EVENT
+                        CLOSED_EVENT
+                    ]
+                ) {
+                    nodes {
+                        __typename
+
+                        ... on AssignedEvent {
+                            createdAt
+                        }
+
+                        ... on ReferencedEvent {
+                            createdAt
+                            commit {
+                                oid
+                            }
+                        }
+
+                        ... on ClosedEvent {
+                            createdAt
+                        }
+                    }
+                }
+            }
+
+            pageInfo {
+                hasNextPage
+                endCursor
+            }
+        }
+    }
+}
