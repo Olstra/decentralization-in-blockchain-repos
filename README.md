@@ -1,53 +1,57 @@
 # Decentralization in Blockchain Codebases
-TODO: add description
 
----
-## 🛠️ Project Setup & Prerequisites
+A Python pipeline for selecting blockchain repositories, collecting GitHub
+repository data, measuring decentralization, and generating analysis
+visualizations.
 
-This project uses [`uv`](https://docs.astral.sh/uv/) for fast Python dependency management.
+## Requirements
 
-### 1. Install `uv`
+- Python 3.13 or newer
+- [`uv`](https://docs.astral.sh/uv/)
+- A GitHub personal access token
 
-If you do not have `uv` installed, install it via standalone installer or Package Manager:
+## Setup
 
-```bash
-# macOS/Linux
-curl -LsSf [https://astral.sh/uv/install.sh](https://astral.sh/uv/install.sh) | sh
-
-# macOS via Homebrew
-brew install uv
-```
-
-### 2. Environment Configuration
-
-1. Copy the template environment file:
-   ```bash
-   cp .env.example .env
-   ```
-2. Fill in your respective API keys inside `.env` (OpenAI, Anthropic, Google, xAI, CoinGecko, etc.).
-
-### 3. Install Dependencies with `uv`
-
-Sync project dependencies and create a virtual environment automatically:
+Install dependencies:
 
 ```bash
 uv sync
 ```
 
-### 4. Run the architecture miner
+Create your local environment file:
 
-On Windows, repository clones automatically enable Git's `core.longpaths`
-option. The default clone timeout is 15 minutes; it can be increased for
-especially large repositories:
-
-```powershell
-uv run python -m src --clone-timeout 1800 --workers 2
+```bash
+cp .env.example .env
 ```
 
-A normal run resets repositories with `analysis_status='failed'` to `pending`
-and retries them automatically. The `--reset-failed` option remains available
-for explicitly selecting this behavior.
+Set `GITHUB_TOKEN` in `.env`:
 
-Each repository has a 300-second processing timeout by default. Use
-`--task-timeout` to change it; timed-out repositories are marked as failed and
-the next pending repository is started.
+```text
+GITHUB_TOKEN="<your-github-token>"
+```
+
+## Run
+
+Run the project entry point:
+
+```bash
+uv run python -m src
+```
+
+The default entry point creates visualizations using the repositories stored
+in `data/repos_data.sqlite`. Logs are written to `logs/`.
+
+## Tests
+
+```bash
+uv run pytest
+```
+
+## Project Structure
+
+- `src/repo_selection/` - selects and matches blockchain repositories
+- `src/data_collection/` - collects commits, pull requests, issues, and reviews
+- `src/analysis/` - calculates decentralization and issue-resolution metrics
+- `src/visualizations/` - creates analysis plots
+- `src/persistance/` - database models and SQLite setup
+- `data/` - repository metadata and the SQLite database
